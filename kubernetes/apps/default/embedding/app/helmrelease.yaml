@@ -36,7 +36,7 @@ spec:
                 until [ -f "$MODEL/model-00001-of-00001.safetensors" ] && [ -f "$MODEL/contextual_head.safetensors" ] && [ -f "$MODEL/.complete" ] && [ -f "$BIN" ]; do
                   echo "waiting for $MODEL and $BIN"; sleep 10
                 done
-                echo "db2d60304ee847d62bb21d32f45181eb24facb0a74e20a75b51950de94dacdfc  $BIN" | sha256sum -c -
+                echo "e19e9b645be1f584c8e1aee662a2774b0d3708ad284f71431356c2304f22fd38  $BIN" | sha256sum -c -
                 exec "$BIN" serve "$MODEL" --host 0.0.0.0 --port 8000 --served-model-name pplx-embed-v2-context-0.6b
             env:
               TZ: America/New_York
