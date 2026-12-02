@@ -19,20 +19,18 @@ spec:
             image:
               repository: ghcr.io/eleboucher/memini
             env:
-              # Our distilled voyage-4-nano on the L4 (the `embedding` app), 2026-10-31; was voyage-4-large through Metaxu.
-              # It needs its prompts on both sides; a model change re-embeds the store at startup (74 memories).
+              # pplx-embed-v2-context-0.6b on the L4 (the `embedding` app via pplx-embed-l4), 2026-12-02; was voyage-4-nano-distill.
+              # Uses native `[Q] `/`[D] ` prefix tokens routed by pplx-embed-l4; a model change re-embeds the store at startup.
               MEMINI_EMBED_BASE_URL: http://embedding.default.svc.cluster.local:8000/v1
-              MEMINI_EMBED_MODEL: voyage-4-nano-distill
+              MEMINI_EMBED_MODEL: pplx-embed-v2-context-0.6b
               MEMINI_EMBED_DIMS: "1024"
               MEMINI_EMBED_API_KEY: unused
-              MEMINI_EMBED_QUERY_PREFIX: "Represent the query for retrieving supporting documents: "
-              MEMINI_EMBED_DOC_PREFIX: "Represent the document for retrieval: "
+              MEMINI_EMBED_QUERY_PREFIX: "[Q] "
+              MEMINI_EMBED_DOC_PREFIX: "[D] "
               MEMINI_REEMBED_ON_MODEL_CHANGE: "true"
-              # The sqlite store scores vectors as 1/(1+L2), which for unit vectors never goes below 0.414.
-              # voyage-4-large needed 0.443 (2026-10-26: own "what is X" queries >= 0.4455, unrelated <= 0.4407).
-              # Over all pairs of this store's memories our model's cosine runs ~0.06 higher (corr 0.95), which maps
-              # 0.4407 / 0.443 / 0.4455 to 0.4525 / 0.454 / 0.457.
-              MEMINI_RECALL_MIN_SEMANTIC_SCORE: "0.454"
+              # Calibrated 2026-12-02 across all 672 active store memories using sqlite 1/(1+L2) on L2-normalized vectors:
+              # 20 factual queries hit 0.4923..0.6037 (median 0.5360, R@1=19/20, R@3=20/20); 20 unrelated max <= 0.4595.
+              MEMINI_RECALL_MIN_SEMANTIC_SCORE: "0.475"
               MEMINI_CLIENT_DEFAULTS: '{"namespace_scope":"owner_tree"}'
             envFrom:
               - secretRef:

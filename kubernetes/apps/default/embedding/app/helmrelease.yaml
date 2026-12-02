@@ -17,10 +17,9 @@ spec:
         containers:
           app:
             image:
-              # Anvil (github.com/Marshall2HD/anvil, v1.0.0-l4) is one static Rust/CUDA binary that needs only glibc and the
-              # driver's libcuda, which the NVIDIA runtime injects. The repository is private and the cluster pulls only
-              # public images, so the binary sits on the PVC next to the private weights (copied once, like them; the
-              # release asset of the tag) and this stock image runs it. Built on Ubuntu 24.04, so the same glibc.
+              # pplx-embed-l4 (v0.1.0-ar61) is a standalone pure-Rust cuda-oxide binary needing only glibc and the
+              # driver's libcuda injected by the NVIDIA runtime. Both binary and weights sit on the PVC so this stock
+              # Ubuntu image runs it directly (previous Anvil/voyage-4-nano-distill manifest is the prior commit).
               repository: docker.io/library/ubuntu
               tag: 24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
             command:
@@ -28,20 +27,17 @@ spec:
               - -ec
             args:
               - |
-                # Our distilled voyage-4-nano (0.34B, embedding-research clean-long-s0, BF16 checkpoint), served by Anvil:
-                # FP8 W8A8 GEMMs and 8-bit attention (INT8 Q·Kᵀ, FP8 P·V), quantized from the BF16 weights at start.
-                # Same contract as vLLM 0.32 before it (/v1/embeddings, /v1/models, /health, /metrics; served name
-                # voyage-4-nano-distill; 1024-d default output, `dimensions` honoured). Clients send the prompts themselves:
-                #   query:    "Represent the query for retrieving supporting documents: "
-                #   document: "Represent the document for retrieval: "
-                # vLLM's manifest is the previous commit of this file (revert it to go back).
-                MODEL=/models/clean-long-s0
-                BIN=/models/anvil/v1.0.0-l4/anvil
-                until [ -f "$MODEL/model.safetensors" ] && [ -f "$MODEL/.complete" ] && [ -f "$BIN" ]; do
+                # perplexity-ai/pplx-embed-v2-context-0.6b served by pplx-embed-l4 (v0.1.0-ar61, pure-Rust cuda-oxide sm_89):
+                # FP8 E4M3 text backbone + lazy vision tower (/v1/embeddings, /v1/embeddings/images, /v1/models, /health,
+                # /metrics), 32K context, 1024-d L2-normalized default output, `[Q] `/`[D] ` prefix & task/input_type routing.
+                # Revert this commit to roll back immediately to /models/anvil/v1.0.0-l4 + /models/clean-long-s0.
+                MODEL=/models/pplx-embed-v2-context-0.6b
+                BIN=/models/pplx-embed-l4/v0.1.0-ar61/pplx-embed-l4
+                until [ -f "$MODEL/model-00001-of-00001.safetensors" ] && [ -f "$MODEL/contextual_head.safetensors" ] && [ -f "$MODEL/.complete" ] && [ -f "$BIN" ]; do
                   echo "waiting for $MODEL and $BIN"; sleep 10
                 done
-                echo "7fa898fa4a71e1502211001a44b99a07829bf88ae72ada0f27fe2310fb6cddc2  $BIN" | sha256sum -c -
-                exec "$BIN" serve "$MODEL" --host 0.0.0.0 --port 8000 --served-model-name voyage-4-nano-distill
+                echo "db2d60304ee847d62bb21d32f45181eb24facb0a74e20a75b51950de94dacdfc  $BIN" | sha256sum -c -
+                exec "$BIN" serve "$MODEL" --host 0.0.0.0 --port 8000 --served-model-name pplx-embed-v2-context-0.6b
             env:
               TZ: America/New_York
               NVIDIA_DRIVER_CAPABILITIES: compute,utility
@@ -65,8 +61,8 @@ spec:
                   httpGet:
                     path: /health
                     port: *port
-                  initialDelaySeconds: 30
-                  periodSeconds: 10
+                  initialDelaySeconds: 5
+                  periodSeconds: 5
                   timeoutSeconds: 5
                   # The first start waits for the weights to be copied in.
                   failureThreshold: 360
