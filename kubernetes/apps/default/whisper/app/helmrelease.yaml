@@ -9,6 +9,7 @@ spec:
     kind: OCIRepository
     name: *app
   interval: 1h
+  timeout: 30m
   values:
     controllers:
       whisper:
@@ -16,21 +17,29 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/marshall2hd/l4-parakeet-rs
-              tag: sha-43f398044258ef5128dfa5e15a5a4013822d4bcf@sha256:084aa72aca01d4cb3db0ae0c3eccb68f8fcff42d6a3d9f08c3527ef51fdf0f1d
+              # granite-stt-l4 (github.com/Marshall2HD/granite-stt-l4, v0.1.0) is a standalone pure-Rust cuda-oxide
+              # binary needing only glibc and the driver's libcuda injected by the NVIDIA runtime. Both binary and
+              # weights sit on the PVC so this stock Ubuntu image runs it directly (Parakeet v2 manifest is the prior
+              # commit and /models/l4-parakeet/v2-fp16-sm89.pkl4 remains on the PVC for immediate git-revert rollback).
+              repository: docker.io/library/ubuntu
+              tag: 24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
             command:
-              - /usr/local/bin/parakeet-l4
+              - /bin/bash
+              - -ec
             args:
-              - serve
-              - --artifact
-              - /models/l4-parakeet/v2-fp16-sm89.pkl4
-              - --host
-              - 0.0.0.0
-              - --port
-              - "8000"
+              - |
+                # ibm-granite/granite-speech-5.0-470m-turboctc served by granite-stt-l4 (v0.1.0, pure-Rust cuda-oxide
+                # sm_89 FP8 W8A8 + GPU Mel/Delta + embedded Silero VAD + Rust codec decode + real 80ms CTC timestamps).
+                MODEL=/models/granite-speech-5.0-470m-turboctc
+                BIN=/models/granite-stt-l4/v0.1.0/granite-stt-l4
+                until [ -f "$MODEL/model.safetensors" ] && [ -f "$MODEL/tokenizer.json" ] && [ -f "$MODEL/.complete" ] && [ -f "$BIN" ]; do
+                  echo "waiting for $MODEL and $BIN"; sleep 10
+                done
+                echo "f4b9d96f144b86f7ced124fb16d2554e9bd5964c5c4aae2e863de5a3452cdfa8  $BIN" | sha256sum -c -
+                exec "$BIN" serve --model-dir "$MODEL" --host 0.0.0.0 --port 8000 --model-name ibm-granite/granite-speech-5.0-470m-turboctc
             env:
               TZ: America/New_York
-              NVIDIA_DRIVER_CAPABILITIES: all
+              NVIDIA_DRIVER_CAPABILITIES: compute,utility
               NVIDIA_VISIBLE_DEVICES: all
             probes:
               liveness: &probes
@@ -51,17 +60,17 @@ spec:
                   httpGet:
                     path: /health
                     port: *port
-                  initialDelaySeconds: 10
-                  periodSeconds: 10
+                  initialDelaySeconds: 5
+                  periodSeconds: 5
                   timeoutSeconds: 5
-                  failureThreshold: 120
+                  failureThreshold: 360
             resources:
               requests:
-                cpu: 1
-                memory: 1Gi
+                cpu: 2
+                memory: 2Gi
                 nvidia.com/gpu: 1
               limits:
-                memory: 8Gi
+                memory: 6Gi
                 nvidia.com/gpu: 1
         statefulset:
           volumeClaimTemplates:
@@ -85,6 +94,13 @@ spec:
         - key: nvidia.com/gpu
           operator: Exists
           effect: NoSchedule
+    persistence:
+      shm:
+        type: emptyDir
+        medium: Memory
+        sizeLimit: 1Gi
+        globalMounts:
+          - path: /dev/shm
     service:
       app:
         controller: *app
