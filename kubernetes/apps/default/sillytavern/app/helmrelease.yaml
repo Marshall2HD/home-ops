@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: ghcr.io/sillytavern/sillytavern
-              tag: staging@sha256:cc9840bbe67c1dfb274b15e8276843dd0b7f2e62fa3b14488f23497c6aa34120
+              tag: staging@sha256:a84846f816c2eb5012a493b45505f7954bc6d4cb2d7049d35c65c50de038b12d
             env:
               TZ: America/New_York
               SILLYTAVERN_LISTEN: "true"
