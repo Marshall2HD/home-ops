@@ -95,6 +95,13 @@ spec:
         globalMounts:
           - path: /home/node/app/public/scripts/extensions/third-party/claude-model-extras
             readOnly: true
+      # Adds Gemini 4 models newer than the app's static picker list, e.g. gemini-4-neon.
+      gemini-model-extras:
+        type: configMap
+        name: "{{ .Release.Name }}-gemini-model-extras"
+        globalMounts:
+          - path: /home/node/app/public/scripts/extensions/third-party/gemini-model-extras
+            readOnly: true
       tmp:
         type: emptyDir
         medium: Memory
