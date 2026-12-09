@@ -31,7 +31,7 @@ spec:
               # Calibrated 2026-12-02 across all 672 active store memories using sqlite 1/(1+L2) on L2-normalized vectors:
               # 20 factual queries hit 0.4923..0.6037 (median 0.5360, R@1=19/20, R@3=20/20); 20 unrelated max <= 0.4595.
               MEMINI_RECALL_MIN_SEMANTIC_SCORE: "0.475"
-              MEMINI_CLIENT_DEFAULTS: '{"namespace_scope":"owner_tree"}'
+              MEMINI_CLIENT_DEFAULTS: '{"namespace_scope":"owner_tree","recall":true,"inject_recall_min_score":0.65,"inject_labels":["tier","age"],"capture":false,"capture_turns":false,"session_digest":false,"inject_briefing_pinned":0,"inject_briefing_facts":0,"inject_briefing_procedures":0,"inject_briefing_recent":0}'
             envFrom:
               - secretRef:
                   name: "{{ .Release.Name }}-secret"
