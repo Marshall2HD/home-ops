@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: docker.io/library/ubuntu
-              tag: 24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
+              tag: 27.04@sha256:158da66495647cbf4d8b6d341dcb76e7d85f97baa4e3e86712817d50692d392c
             command:
               - /bin/bash
               - -ec
