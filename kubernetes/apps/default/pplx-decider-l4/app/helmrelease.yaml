@@ -1,0 +1,103 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app pplx-decider-l4
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: *app
+  interval: 1h
+  timeout: 30m
+  values:
+    controllers:
+      pplx-decider-l4:
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: docker.io/library/ubuntu
+              tag: 24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
+            command:
+              - /bin/bash
+              - -ec
+            args:
+              - |
+                until [ -f "$DECIDER_MODEL_DIR/.gate2-hf-revision" ] && [ -s "$DECIDER_MODEL_DIR/readout.safetensors" ] && [ -s "$DECIDER_MODEL_DIR/tokenizer.json" ] && [ -f "$DECIDER_BINARY" ]; do
+                  echo "waiting for $DECIDER_MODEL_DIR and $DECIDER_BINARY"; sleep 10
+                done
+                test "$(readlink -f "$DECIDER_MODEL_DIR")" = "$DECIDER_MODEL_DIR"
+                test "$(cat "$DECIDER_MODEL_DIR/.gate2-hf-revision")" = "$DECIDER_MODEL_REVISION"
+                [[ "$DECIDER_BINARY_SHA384" =~ ^[0-9a-f]{96}$ ]]
+                printf '%s  %s\n' "$DECIDER_BINARY_SHA384" "$DECIDER_BINARY" | sha384sum --check --strict
+                exec "$DECIDER_BINARY" "$DECIDER_MODEL_DIR"
+            env:
+              TZ: America/New_York
+              NVIDIA_DRIVER_CAPABILITIES: compute,utility
+              NVIDIA_VISIBLE_DEVICES: all
+              DECIDER_BIND: 0.0.0.0:8000
+              DECIDER_MODEL_REVISION: 3df8d577c17facbdc995536bfb65785f1582a1e6
+              DECIDER_MODEL_DIR: /models/pplx-decider-flash-v1.3/3df8d577c17facbdc995536bfb65785f1582a1e6
+              DECIDER_BINARY: /models/pplx-decider-l4/gate34-r2-batched/pplx-decider-l4-linux-x86_64-sm89
+              DECIDER_BINARY_SHA384: 36ea21d7ffb9cecf459010c139e11a32ef5aed823877606f0ce91acccde3fecb32010db73b0928977af209139b57504d
+              CUDA_CACHE_PATH: /tmp/cuda-cache
+            probes:
+              liveness: &steady
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: &http 8000
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 6
+              readiness: *steady
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *http
+                  initialDelaySeconds: 5
+                  periodSeconds: 5
+                  timeoutSeconds: 5
+                  failureThreshold: 360
+            resources:
+              requests:
+                cpu: "1"
+                memory: 4Gi
+                nvidia.com/gpu: 1
+              limits:
+                memory: 12Gi
+                nvidia.com/gpu: 1
+    defaultPodOptions:
+      runtimeClassName: nvidia
+      nodeSelector:
+        node.kubernetes.io/gpu: "true"
+        kubernetes.io/hostname: nyx
+      tolerations:
+        - key: nvidia.com/gpu
+          operator: Exists
+          effect: NoSchedule
+    persistence:
+      models:
+        type: persistentVolumeClaim
+        storageClass: ceph-block
+        accessMode: ReadWriteOnce
+        size: 15Gi
+        globalMounts:
+          - path: /models
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+    service:
+      app:
+        controller: *app
+        type: ClusterIP
+        ports:
+          http:
+            port: *http
