@@ -9,8 +9,8 @@ spec:
     - ../../../../components/kopiur/backup
     - ../../../../components/zeroscaler
   dependsOn:
-    - name: nvidia-device-plugin
-      namespace: kube-system
+    - name: gpu-operator
+      namespace: gpu-operator
   interval: 1h
   path: ./kubernetes/apps/default/plex/app
   postBuild:

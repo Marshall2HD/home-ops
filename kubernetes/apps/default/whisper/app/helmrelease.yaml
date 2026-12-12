@@ -87,7 +87,6 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
-      runtimeClassName: nvidia
       nodeSelector:
         node.kubernetes.io/gpu: "true"
       tolerations:

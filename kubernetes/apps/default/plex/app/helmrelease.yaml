@@ -68,7 +68,6 @@ spec:
               limits:
                 memory: 16Gi
     defaultPodOptions:
-      runtimeClassName: nvidia
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

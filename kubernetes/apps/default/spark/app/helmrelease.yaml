@@ -104,7 +104,6 @@ spec:
                 memory: 16Gi
                 nvidia.com/gpu: 1
     defaultPodOptions:
-      runtimeClassName: nvidia
       nodeSelector:
         node.kubernetes.io/gpu: "true"
       tolerations:
