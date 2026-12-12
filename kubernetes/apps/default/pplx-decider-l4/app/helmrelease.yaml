@@ -101,3 +101,14 @@ spec:
         ports:
           http:
             port: *http
+    route:
+      app:
+        hostnames:
+          - "decider.hades.casa"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *http
