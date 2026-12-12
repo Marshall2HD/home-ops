@@ -1,0 +1,91 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: ariadne
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: ariadne
+  interval: 1h
+  values:
+    controllers:
+      ariadne:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: docker.io/oven/bun
+              tag: 1-slim
+            command: ["bun", "run", "/app/server.js"]
+            env:
+              TZ: America/New_York
+              PORT: &port 8080
+              ARIADNE_EMBED_BASE_URL: http://embedding.default.svc.cluster.local:8000/v1
+              ARIADNE_EMBED_MODEL: pplx-embed-v2-context-0.6b
+              ARIADNE_EMBED_DIMS: "1024"
+              ARIADNE_EMBED_QUERY_PREFIX: "[Q] "
+              ARIADNE_EMBED_DOC_PREFIX: "[D] "
+              ARIADNE_RERANK_BASE_URL: http://pplx-decider-l4.default.svc.cluster.local:8000/v1
+              ARIADNE_RERANK_MODEL: perplexity-ai/pplx-decider-flash-v1.3
+            envFrom:
+              - secretRef:
+                  name: ariadne-secret
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: *port
+                  initialDelaySeconds: 5
+                  periodSeconds: 15
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *probe
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 512Mi
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        hostnames:
+          - "{{ .Release.Name }}.hades.casa"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+        rules:
+          - backendRefs:
+              - identifier: app
+                port: *port
+    persistence:
+      code:
+        type: configMap
+        name: ariadne-code
+        globalMounts:
+          - path: /app/server.js
+            subPath: server.js
+            readOnly: true
+      tmp:
+        type: emptyDir
