@@ -7,7 +7,6 @@ metadata:
 spec:
   components:
     - ../../../../components/kopiur/backup
-    - ../../../../components/zeroscaler
   dependsOn:
     - name: mosquitto
     - name: rook-ceph-cluster
