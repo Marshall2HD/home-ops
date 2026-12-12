@@ -27,6 +27,7 @@ resources:
   - ./lfm3-omni/ks.yaml
   - ./lfm3-vl/ks.yaml
   - ./memini/ks.yaml
+  - ./pplx-decider-l4/ks.yaml
   - ./minecraft/ks.yaml
   - ./mosquitto/ks.yaml
   - ./plex/ks.yaml
