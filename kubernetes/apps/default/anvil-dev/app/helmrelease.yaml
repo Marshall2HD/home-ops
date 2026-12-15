@@ -23,7 +23,7 @@ spec:
             image:
               # Carries vLLM + CUDA dev toolchains on the L4 so the vLLM baseline can be profiled alongside Anvil.
               repository: docker.io/vllm/vllm-openai
-              tag: v0.32.0@sha256:befccf0e7e4089aa23926bb6f887a85c0d46c2a99e6de5c5ffdf5cb7957c5b34
+              tag: v0.35.0@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56
             command:
               - /bin/bash
               - -c
