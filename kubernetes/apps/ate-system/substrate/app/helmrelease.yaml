@@ -1,0 +1,77 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: substrate
+spec:
+  chart:
+    spec:
+      chart: charts/substrate
+      sourceRef:
+        kind: GitRepository
+        name: agent-substrate
+      interval: 24h
+  interval: 1h
+  values:
+    image:
+      registry: ghcr.io
+      repository: agent-substrate/substrate
+      tag: v1.1.0
+    bootstrap:
+      applySandboxConfigs: false
+      createKeyPools: false
+      createAuthConfig: false
+    podcertificateController:
+      enabled: true
+      namespace: podcertificate-controller-system
+      createNamespace: false
+    postgres:
+      clientCertificates:
+        enabled: false
+      readWriteConnectionStringSecretRef:
+        name: substrate-postgres-readwrite
+        key: readWriteConnectionString
+      ownerConnectionStringSecretRef:
+        name: substrate-postgres-owner
+        key: ownerConnectionString
+      readWriteRole: substrate_readwrite
+      ownerRole: substrate_owner
+      schema: substrate
+    ateApi:
+      replicas: 1
+      snapshotLocation: gs://substrate-store/snapshots/
+      authentication:
+        issuer: https://kubernetes.default.svc.cluster.local
+    ateIdpServer:
+      replicas: 1
+    ateController:
+      replicas: 1
+    atenetRouter:
+      replicas: 1
+      ingressAllowedSPIFFEIDs:
+        - spiffe://cluster.local/ns/ate-system/sa/atenet-client
+      requestParking:
+        budget: "15s"
+    atenetEgress:
+      replicas: 1
+    objectStorePlugin:
+      credentialsSecret: substrate-store
+      extraEnv:
+        - name: ATE_STORAGE_BACKEND
+          value: s3
+        - name: AWS_REGION
+          value: us-east-1
+        - name: AWS_ENDPOINT_URL
+          value: http://rook-ceph-rgw-ceph-objectstore.rook-ceph.svc:80
+        - name: AWS_S3_USE_PATH_STYLE
+          value: "true"
+    sandboxConfigs:
+      gvisor:
+        enabled: false
+      microvm:
+        enabled: false
+      validation:
+        enabled: true
+    networkPolicies:
+      enabled: true

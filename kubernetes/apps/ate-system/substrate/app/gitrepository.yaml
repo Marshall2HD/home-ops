@@ -1,0 +1,11 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/source.toolkit.fluxcd.io/gitrepository_v1.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: agent-substrate
+spec:
+  interval: 24h
+  url: https://github.com/agent-substrate/substrate
+  ref:
+    commit: 29acdda0bc821d388a73cdb1cac1df69c3a171ba

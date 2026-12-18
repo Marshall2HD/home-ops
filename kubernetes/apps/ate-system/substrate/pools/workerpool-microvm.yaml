@@ -1,0 +1,21 @@
+---
+apiVersion: ate.dev/v1
+kind: WorkerPool
+metadata:
+  name: sable-microvm
+  namespace: ai
+  labels:
+    workload: sable
+spec:
+  replicas: 2
+  workerImage: ghcr.io/agent-substrate/substrate/ateworker-microvm:v1.1.0
+  sandboxClasses:
+    - name: microvm
+  template:
+    resources:
+      limits:
+        cpu: "8"
+        memory: 8Gi
+      requests:
+        cpu: 500m
+        memory: 8Gi
