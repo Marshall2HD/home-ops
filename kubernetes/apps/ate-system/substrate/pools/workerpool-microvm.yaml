@@ -14,8 +14,8 @@ spec:
   template:
     resources:
       limits:
-        cpu: "8"
-        memory: 8Gi
+        cpu: "16"
+        memory: 33Gi
       requests:
         cpu: 500m
-        memory: 8Gi
+        memory: 4Gi
