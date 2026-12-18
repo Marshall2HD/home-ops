@@ -42,7 +42,13 @@ spec:
       replicas: 1
       snapshotLocation: gs://substrate-store/snapshots/
       authentication:
-        issuer: https://kubernetes.default.svc.cluster.local
+        jwtProviders:
+          - name: kubernetes
+            issuer: https://k8s.internal:6443
+            audiences:
+              - api.ate-system.svc
+            certificateAuthorityFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+            discoveryTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
     ateIdpServer:
       replicas: 1
     ateController:
