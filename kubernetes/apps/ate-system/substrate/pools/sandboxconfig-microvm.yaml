@@ -7,9 +7,26 @@ metadata:
     sandboxconfig.ate.dev/is-class-default: "true"
 spec:
   sandboxClass: microvm
-  defaultVersion: v3
+  defaultVersion: v4
   versions:
-    # Kata 4.4.0 (kata-static-substrate guest bundle + kata-static virtiofsd) + Cloud Hypervisor v53.1
+    # Kata 4.4.0 (kata-static-substrate guest bundle + kata-static virtiofsd) + Cloud Hypervisor v54.2 (fixes GHSA-v7p5-939x-236r & GHSA-3r3x-6hgg-2m38)
+    - name: v4
+      state: Enabled
+      assets:
+        amd64:
+          cloud-hypervisor:
+            url: "s3://substrate-store/microvm-assets/amd64/44bf32c0806710d3581b3c10f8f9818018f54b3012c4a1a4409550eadcd73839"
+            sha256: "44bf32c0806710d3581b3c10f8f9818018f54b3012c4a1a4409550eadcd73839"
+          virtiofsd:
+            url: "s3://substrate-store/microvm-assets/amd64/15b2e72a78cc08a9bd8a6943e89fb69c88cb3cbeb63069efceade835342ac7d4"
+            sha256: "15b2e72a78cc08a9bd8a6943e89fb69c88cb3cbeb63069efceade835342ac7d4"
+          kata-kernel:
+            url: "s3://substrate-store/microvm-assets/amd64/011100a36d401b7eff9c4ab132bd570c9a4f9bd7a70550d32b0aaa6cb1455027"
+            sha256: "011100a36d401b7eff9c4ab132bd570c9a4f9bd7a70550d32b0aaa6cb1455027"
+          kata-image:
+            url: "s3://substrate-store/microvm-assets/amd64/aa68ad3e59041b00ccaf02a67ad5a40b142eb3c3dec2e1856f73a391b3c8c220"
+            sha256: "aa68ad3e59041b00ccaf02a67ad5a40b142eb3c3dec2e1856f73a391b3c8c220"
+    # Kata 4.4.0 + Cloud Hypervisor v53.1 (retained for rollback)
     - name: v3
       state: Enabled
       assets:
