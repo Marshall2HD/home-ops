@@ -33,6 +33,9 @@ spec:
             envFrom:
               - secretRef:
                   name: ariadne-secret
+              - secretRef:
+                  name: ariadne-client-keys
+                  optional: true
             probes:
               liveness: &probe
                 enabled: true
