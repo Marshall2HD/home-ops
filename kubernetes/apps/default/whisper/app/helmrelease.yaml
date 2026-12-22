@@ -22,7 +22,7 @@ spec:
               # weights sit on the PVC so this stock Ubuntu image runs it directly (Parakeet v2 manifest is the prior
               # commit and /models/l4-parakeet/v2-fp16-sm89.pkl4 remains on the PVC for immediate git-revert rollback).
               repository: docker.io/library/ubuntu
-              tag: 24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
+              tag: 24.10@sha256:cdf755952ed117f6126ff4e65810bf93767d4c38f5c7185b50ec1f1078b464cc
             command:
               - /bin/bash
               - -ec
