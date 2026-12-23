@@ -8,4 +8,4 @@ spec:
   interval: 24h
   url: https://github.com/agent-substrate/substrate
   ref:
-    commit: 29acdda0bc821d388a73cdb1cac1df69c3a171ba
+    commit: e25999d9378a3ea22b66ef61b6bc9bb90c92c818
