@@ -193,7 +193,6 @@ spec:
             cpu: 150m
           limits:
             memory: 4Gi
-        retentionMaxDiskSpaceUsageBytes: 85GiB
         retentionPeriod: 1y
         storage:
           storageClassName: ceph-block
