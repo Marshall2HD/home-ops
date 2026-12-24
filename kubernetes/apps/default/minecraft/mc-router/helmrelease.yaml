@@ -12,7 +12,7 @@ spec:
   values:
     image:
       repository: docker.io/itzg/mc-router
-      tag: 1.57.2@sha256:0e9817c1692885896ba1db51dbfc8f99d566644a2fbe69ccdde43c5c4108c7c8
+      tag: 1.58.8@sha256:86b50fb5d55d4c2386414e1a3579e96c0a3d162415c43a37317bd12357855ef4
       # The chart defaults to Always
       pullPolicy: IfNotPresent
     podSecurityContext:
