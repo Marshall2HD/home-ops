@@ -18,7 +18,7 @@ spec:
           app:
             image:
               repository: oci.hades.casa/ariadne
-              tag: v0.2.0-f291f08@sha256:6cf299e6f40752cdde88d327c26c9aa5fb55fc0f14dfdd4e88503c9eb6f08a8b
+              tag: v0.2.0-26f2a50@sha256:eee8e18967d858b1fe18cbaceefbb0e8f94b88b29151d041fbb37f9e23d6b42b
             env:
               TZ: America/New_York
               PORT: &port 8080
