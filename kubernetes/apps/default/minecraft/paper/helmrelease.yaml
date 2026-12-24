@@ -6,9 +6,12 @@ metadata:
   name: paper
 spec:
   interval: 1h
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: paper
+    spec:
+      url: oci://ghcr.io/bjw-s-labs/helm/app-template
+      ref:
+        tag: 5.4.0
   values:
     controllers:
       paper:
@@ -19,7 +22,7 @@ spec:
           paper:
             image:
               repository: ghcr.io/itzg/minecraft-server
-              tag: 2026.11.0@sha256:8d5080d8dcd0a2629c2e4f248678373a337a40537ad6ef2857c7dbcda6e3eadd
+              tag: 2026.12.1@sha256:d71916ce6996a920963e385a9b48fb1888a96ca1c430e9a2290404f094d234c1
             env:
               BROADCAST_RCON_TO_OPS: false
               DIFFICULTY: hard
@@ -39,7 +42,7 @@ spec:
               SPAWN_PROTECTION: 0
               TZ: America/New_York
               TYPE: PAPER
-              # Paper's own recommended set for 26.x (fill API version.java.flags)
+              # Classic Aikar G1GC flags (see Paper Fill v3 for Java 25 compact object headers)
               USE_AIKAR_FLAGS: true
               # No PAPER_BUILD: the image takes the newest stable Paper build for VERSION
               VERSION: "26.3"

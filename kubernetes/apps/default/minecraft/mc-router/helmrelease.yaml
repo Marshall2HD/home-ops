@@ -6,13 +6,16 @@ metadata:
   name: mc-router
 spec:
   interval: 1h
-  chartRef:
+  chart:
     kind: OCIRepository
-    name: mc-router
+    spec:
+      url: oci://ghcr.io/itzg/minecraft-server-charts/mc-router
+      ref:
+        tag: 1.5.2
   values:
     image:
       repository: docker.io/itzg/mc-router
-      tag: 1.57.2@sha256:0e9817c1692885896ba1db51dbfc8f99d566644a2fbe69ccdde43c5c4108c7c8
+      tag: 1.58.8@sha256:86b50fb5d55d4c2386414e1a3579e96c0a3d162415c43a37317bd12357855ef4
       # The chart defaults to Always
       pullPolicy: IfNotPresent
     podSecurityContext:
@@ -83,7 +86,7 @@ spec:
                   spec:
                     initContainers:
                       - name: wireguard
-                        image: lscr.io/linuxserver/wireguard:1.0.20260223-r0-ls129@sha256:236f9a9a89c701bc83f6d41007157dc77361114d14e56a08e846bb4499622e97
+                        image: lscr.io/linuxserver/wireguard:1.0.20260223-r0-ls135@sha256:86067540fddbd991baa16ddb21ece0f51af2fad829ab2221c443d3e6b243bff3
                         command: ["/bin/sh", "-c"]
                         args:
                           - |
