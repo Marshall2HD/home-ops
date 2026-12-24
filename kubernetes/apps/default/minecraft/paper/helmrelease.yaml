@@ -48,8 +48,8 @@ spec:
               VERSION: "26.3"
               VIEW_DISTANCE: 32
               # mc-router sends a PROXY protocol header (the patches ConfigMap turns it on
-              # in Paper), so the health check has to send one too
-              MC_HEALTH_EXTRA_ARGS: --use-proxy
+              # in Paper), so tell itzg 2026.12+ mc-health to send one too
+              USES_PROXY_PROTOCOL: true
               PATCH_DEFINITIONS: /patches
             envFrom:
               - secretRef:
