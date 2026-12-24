@@ -17,9 +17,8 @@ spec:
         containers:
           app:
             image:
-              repository: docker.io/oven/bun
-              tag: 1-slim
-            command: ["bun", "run", "/app/server.js"]
+              repository: oci.hades.casa/ariadne
+              tag: v0.2.0-f291f08@sha256:6cf299e6f40752cdde88d327c26c9aa5fb55fc0f14dfdd4e88503c9eb6f08a8b
             env:
               TZ: America/New_York
               PORT: &port 8080
@@ -83,12 +82,5 @@ spec:
               - identifier: app
                 port: *port
     persistence:
-      code:
-        type: configMap
-        name: ariadne-code
-        globalMounts:
-          - path: /app/server.js
-            subPath: server.js
-            readOnly: true
       tmp:
         type: emptyDir

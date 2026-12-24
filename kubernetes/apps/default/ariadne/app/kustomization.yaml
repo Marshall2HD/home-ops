@@ -6,9 +6,3 @@ resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./ocirepository.yaml
-configMapGenerator:
-  - name: ariadne-code
-    files:
-      - server.js
-generatorOptions:
-  disableNameSuffixHash: true
