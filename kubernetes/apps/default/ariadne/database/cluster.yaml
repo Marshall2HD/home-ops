@@ -19,14 +19,14 @@ spec:
     shared_preload_libraries:
       - vchord
   storage:
-    size: 10Gi
+    size: 40Gi
     storageClass: ceph-block
   resources:
     requests:
       cpu: 50m
       memory: 256Mi
     limits:
-      memory: 1Gi
+      memory: 2Gi
   bootstrap:
     initdb:
       database: ariadne
