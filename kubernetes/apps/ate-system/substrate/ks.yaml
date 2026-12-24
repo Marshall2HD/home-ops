@@ -5,13 +5,20 @@ kind: Kustomization
 metadata:
   name: substrate-database
 spec:
+  components:
+    - ../../../../components/cnpg/backup
   dependsOn:
     - name: cloudnative-pg
+      namespace: cnpg-system
+    - name: plugin-barman-cloud
       namespace: cnpg-system
     - name: rook-ceph-cluster
       namespace: rook-ceph
   interval: 1h
   path: ./kubernetes/apps/ate-system/substrate/database
+  postBuild:
+    substitute:
+      APP: substrate
   prune: true
   sourceRef:
     kind: GitRepository

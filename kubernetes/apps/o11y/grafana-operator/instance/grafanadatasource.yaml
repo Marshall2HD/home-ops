@@ -44,6 +44,9 @@ spec:
   instanceSelector:
     matchLabels:
       dashboards: grafana
+  plugins:
+    - name: victoriametrics-logs-datasource
+      version: 0.36.1
   datasource:
     type: victoriametrics-logs-datasource
     name: victoria-logs

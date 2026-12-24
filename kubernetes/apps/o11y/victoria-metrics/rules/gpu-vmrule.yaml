@@ -1,0 +1,28 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/operator.victoriametrics.com/vmrule_v1beta1.json
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: gpu-rules
+spec:
+  groups:
+    - name: gpu.rules
+      interval: 1m
+      rules:
+        - alert: NvidiaGpuHighTemperature
+          expr: DCGM_FI_DEV_GPU_TEMP_CELSIUS > 84
+          for: 10m
+          annotations:
+            summary: >-
+              GPU {{ $labels.gpu }} ({{ $labels.modelName }}) on {{ $labels.Hostname }} is at {{ $value }}°C
+          labels:
+            severity: warning
+
+        - alert: NvidiaGpuRowRemapFailed
+          expr: DCGM_FI_DEV_ROW_REMAP_FAILED > 0
+          for: 1m
+          annotations:
+            summary: >-
+              GPU {{ $labels.gpu }} ({{ $labels.modelName }}) on {{ $labels.Hostname }} has failed row remaps ({{ $value }})
+          labels:
+            severity: critical

@@ -34,7 +34,7 @@ spec:
               tag: 1.43.6.11212@sha256:afd4533e19711e14c95f2f39d2fefe73076e4959a130f8bde8bbb048e2ad2821
             env:
               TZ: America/New_York
-              PLEX_ADVERTISE_URL: https://plex.hades.casa:443,http://10.8.0.128:32400,http://plex.default.svc.cluster.local:32400
+              PLEX_ADVERTISE_URL: https://plex.hades.casa:443,http://10.8.0.128:32400
               PLEX_NO_AUTH_NETWORKS: 10.5.0.0/24
               NVIDIA_DRIVER_CAPABILITIES: all
             probes:
@@ -146,3 +146,5 @@ spec:
             readOnly: true
       tmp:
         type: emptyDir
+        medium: Memory
+        sizeLimit: 8Gi

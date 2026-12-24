@@ -67,3 +67,13 @@ spec:
           for: 5m
           labels:
             severity: critical
+
+        - alert: SmartDeviceHighWear
+          expr: |-
+            smartctl_device_percentage_used > 70
+          annotations:
+            summary: >-
+              Device {{ $labels.device }} on instance {{ $labels.instance }} NVMe wear is at {{ $value }}%
+          for: 15m
+          labels:
+            severity: warning

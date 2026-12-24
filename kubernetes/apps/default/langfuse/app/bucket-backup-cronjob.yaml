@@ -31,8 +31,9 @@ spec:
                 - sync
                 - src:langfuse
                 - dst:langfuse
-                - --transfers=16
-                - --checkers=32
+                - --transfers=8
+                - --checkers=8
+                - --s3-list-chunk=1000
                 - --stats=60s
                 - --stats-one-line
               env:
@@ -94,7 +95,7 @@ spec:
                   cpu: 100m
                   memory: 128Mi
                 limits:
-                  memory: 1Gi
+                  memory: 4Gi
               volumeMounts:
                 - name: tmp
                   mountPath: /tmp

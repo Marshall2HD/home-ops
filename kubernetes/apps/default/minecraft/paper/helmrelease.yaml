@@ -15,7 +15,7 @@ spec:
   values:
     controllers:
       paper:
-        strategy: Recreate
+        type: statefulset
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -37,12 +37,14 @@ spec:
               MOTD: "Powered by 100% §kVOID §r energy.§r\n                     (っ◕‿◕)っ"
               OVERRIDE_ICON: true
               PAUSE_WHEN_EMPTY_SECONDS: "600"
-              SEED: 1691256543523180978
+              # Original unquoted SEED (1691256543523180978) was float64-rounded; live world hashed to 1152595603
+              SEED: "1152595603"
               SERVER_NAME: Gaia
               SPAWN_PROTECTION: 0
               TZ: America/New_York
               TYPE: PAPER
-              # Classic Aikar G1GC flags (see Paper Fill v3 for Java 25 compact object headers)
+              # Classic Aikar G1GC flags plus Java 25 compact object headers
+              JVM_XX_OPTS: "-XX:+UseCompactObjectHeaders"
               USE_AIKAR_FLAGS: true
               # No PAPER_BUILD: the image takes the newest stable Paper build for VERSION
               VERSION: "26.3"
@@ -92,7 +94,7 @@ spec:
                 # AlwaysPreTouch commits the whole 8G heap at startup
                 memory: 8Gi
               limits:
-                memory: 10Gi
+                memory: 12Gi
     defaultPodOptions:
       terminationGracePeriodSeconds: 120
       securityContext:
@@ -115,12 +117,6 @@ spec:
         ports:
           minecraft:
             port: 25565
-      rcon:
-        controller: paper
-        ports:
-          rcon:
-            port: 25575
-            targetPort: 25575
     configMaps:
       patches:
         data:
@@ -146,5 +142,6 @@ spec:
       tmpfs:
         type: emptyDir
         medium: Memory
+        sizeLimit: 512Mi
         globalMounts:
           - path: /tmp
