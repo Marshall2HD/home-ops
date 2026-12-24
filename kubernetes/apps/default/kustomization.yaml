@@ -45,7 +45,6 @@ resources:
   - ./smtp-relay/ks.yaml
   - ./sonarr/ks.yaml
   - ./spark/ks.yaml
-  - ./tautulli/ks.yaml
   - ./teamspeak/ks.yaml
   - ./thelounge/ks.yaml
   - ./whisper/ks.yaml
