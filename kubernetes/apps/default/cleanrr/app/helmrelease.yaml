@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: ghcr.io/zariel/cleanrr
-              tag: v0.1.7@sha256:b5a7a2ac327327daf4fb7ed6fb89997b8aa5527867684b29de381c58ebabad26
+              tag: v0.3.1@sha256:15a4da401933fd9398e81f625c490ef6eb914026ccfb2870194a48c02d64f261
             env:
               CLEANRR_LISTEN_ADDR: 0.0.0.0:80
               CLEANRR_MINIMUM_AGE: 5m
