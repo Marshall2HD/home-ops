@@ -192,3 +192,9 @@ spec:
         secretKeyRef:
           name: langfuse-bucket
           key: AWS_SECRET_ACCESS_KEY
+      eventUpload:
+        prefix: events/
+      batchExport:
+        prefix: exports/
+      mediaUpload:
+        prefix: media/

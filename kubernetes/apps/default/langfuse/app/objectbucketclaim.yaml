@@ -7,3 +7,23 @@ metadata:
 spec:
   bucketName: langfuse
   storageClassName: ceph-bucket
+  additionalConfig:
+    bucketLifecycle: |
+      {
+        "Rules": [
+          {
+            "ID": "ExpireRawEvents",
+            "Status": "Enabled",
+            "Prefix": "events/",
+            "Expiration": { "Days": 14 },
+            "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 1 }
+          },
+          {
+            "ID": "ExpireBatchExports",
+            "Status": "Enabled",
+            "Prefix": "exports/",
+            "Expiration": { "Days": 7 },
+            "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 1 }
+          }
+        ]
+      }

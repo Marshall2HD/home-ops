@@ -70,7 +70,7 @@ flux get ks -A --status-selector ready=false
 
 Every Kopiur policy must have a successful snapshot from the last two hours.
 Trigger one per policy, wait for all to show `Succeeded`, and don't continue if
-any fails. ClickHouse (`langfuse-clickhouse`) is covered by Kopiur, and `langfuse-bucket` syncs nightly to Hypnos Garage (`s3://langfuse`) via `cronjob/langfuse-bucket-backup`.
+any fails. ClickHouse (`langfuse-clickhouse`) is covered by Kopiur, and `langfuse-bucket` syncs `media/` nightly to Hypnos Garage (`s3://langfuse/media`) via `cronjob/langfuse-bucket-backup` (raw events under `events/` expire via bucket lifecycle).
 
 ```sh
 for p in $(kubectl get snapshotpolicies -A -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}{" "}{end}'); do

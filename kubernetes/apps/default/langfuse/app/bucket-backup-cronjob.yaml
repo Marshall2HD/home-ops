@@ -29,8 +29,9 @@ spec:
               image: docker.io/rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
               args:
                 - sync
-                - src:langfuse
-                - dst:langfuse
+                - src:langfuse/media
+                - dst:langfuse/media
+                - --fast-list
                 - --transfers=8
                 - --checkers=8
                 - --s3-list-chunk=1000
