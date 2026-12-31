@@ -17,10 +17,10 @@ spec:
         containers:
           app:
             image:
-              # granite-stt-l4 (github.com/Marshall2HD/granite-stt-l4, v0.1.0) is a standalone pure-Rust cuda-oxide
-              # binary needing only glibc and the driver's libcuda injected by the NVIDIA runtime. Both binary and
-              # weights sit on the PVC so this stock Ubuntu image runs it directly (Parakeet v2 manifest is the prior
-              # commit and /models/l4-parakeet/v2-fp16-sm89.pkl4 remains on the PVC for immediate git-revert rollback).
+              # cohere2-stt-l4 (v0.1.0) is a standalone pure-Rust cuda-oxide sm_89 FP8 binary needing only glibc and
+              # the driver's libcuda injected by the NVIDIA runtime. Both binary and weights sit on the PVC so this
+              # stock Ubuntu image runs it directly (granite-stt-l4 binary and weights remain intact on /models for
+              # immediate git-revert rollback).
               repository: docker.io/library/ubuntu
               tag: 24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
             command:
@@ -28,15 +28,17 @@ spec:
               - -ec
             args:
               - |
-                # ibm-granite/granite-speech-5.0-470m-turboctc served by granite-stt-l4 (v0.1.0, pure-Rust cuda-oxide
-                # sm_89 FP8 W8A8 + GPU Mel/Delta + embedded Silero VAD + Rust codec decode + real 80ms CTC timestamps).
-                MODEL=/models/granite-speech-5.0-470m-turboctc
-                BIN=/models/granite-stt-l4/v0.1.0/granite-stt-l4
-                until [ -f "$MODEL/model.safetensors" ] && [ -f "$MODEL/tokenizer.json" ] && [ -f "$MODEL/.complete" ] && [ -f "$BIN" ]; do
-                  echo "waiting for $MODEL and $BIN"; sleep 10
+                # CohereLabs/cohere-transcribe-2.0 (2B) + nvidia/Nemotron-3-Diarization (100M, 8-speaker) served by
+                # cohere2-stt-l4 (v0.1.0, pure-Rust cuda-oxide sm_89 FP8 W8A8 + embedded Silero VAD + Rust codec decode).
+                MODEL=/models/cohere-transcribe-2.0
+                DIAR=/models/nemotron-3-diarization
+                BIN=/models/cohere2-stt-l4/v0.1.0/cohere2-stt-l4
+                until [ -f "$MODEL/model.safetensors" ] && [ -f "$MODEL/tokenizer.json" ] && [ -f "$MODEL/.complete" ] \
+                  && [ -f "$DIAR/model.safetensors" ] && [ -f "$DIAR/.complete" ] && [ -f "$BIN" ]; do
+                  echo "waiting for $MODEL, $DIAR, and $BIN"; sleep 10
                 done
-                echo "f4b9d96f144b86f7ced124fb16d2554e9bd5964c5c4aae2e863de5a3452cdfa8  $BIN" | sha256sum -c -
-                exec "$BIN" serve --model-dir "$MODEL" --host 0.0.0.0 --port 8000 --model-name ibm-granite/granite-speech-5.0-470m-turboctc
+                echo "63accc81004048b5e2292005665f9815f3603850de9f3498faeaec4274a12065  $BIN" | sha256sum -c -
+                exec "$BIN" serve --model-dir "$MODEL" --diar-dir "$DIAR" --host 0.0.0.0 --port 8000 --model-name CohereLabs/cohere-transcribe-2.0
             env:
               TZ: America/New_York
               NVIDIA_DRIVER_CAPABILITIES: compute,utility
@@ -70,7 +72,7 @@ spec:
                 memory: 2Gi
                 nvidia.com/gpu: 1
               limits:
-                memory: 6Gi
+                memory: 10Gi
                 nvidia.com/gpu: 1
         statefulset:
           volumeClaimTemplates:
