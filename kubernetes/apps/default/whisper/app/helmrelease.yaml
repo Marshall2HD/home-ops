@@ -17,9 +17,9 @@ spec:
         containers:
           app:
             image:
-              # cohere2-stt-l4 (v0.2.0) is a standalone pure-Rust cuda-oxide sm_89 FP8 binary needing only glibc and
+              # cohere2-stt-l4 (v0.3.0) is a standalone pure-Rust cuda-oxide sm_89 FP8 binary needing only glibc and
               # the driver's libcuda injected by the NVIDIA runtime. Both binary and weights sit on the PVC so this
-              # stock Ubuntu image runs it directly (v0.1.0 and granite-stt-l4 binaries/weights remain intact on
+              # stock Ubuntu image runs it directly (v0.2.0, v0.1.0, and granite-stt-l4 binaries/weights remain intact on
               # /models for immediate git-revert rollback).
               repository: docker.io/library/ubuntu
               tag: 24.04@sha256:9c7f200c07e3d4a03e7249d2c16bf66a51120fb876aa2242cf31451412543289
@@ -29,15 +29,15 @@ spec:
             args:
               - |
                 # CohereLabs/cohere-transcribe-2.0 (2B) + nvidia/Nemotron-3-Diarization (100M, 8-speaker) served by
-                # cohere2-stt-l4 (v0.2.0, pure-Rust cuda-oxide sm_89 fused FP8 B=24 + CUDA graphs + AVX2/rayon + Silero VAD).
+                # cohere2-stt-l4 (v0.3.0, EGM + DuoDiscover sm_89 FP8 B=24: D1/D2 diar graphs, dec fusion, m32n64_bk64, u32 SDPA).
                 MODEL=/models/cohere-transcribe-2.0
                 DIAR=/models/nemotron-3-diarization
-                BIN=/models/cohere2-stt-l4/v0.2.0/cohere2-stt-l4
+                BIN=/models/cohere2-stt-l4/v0.3.0/cohere2-stt-l4
                 until [ -f "$MODEL/model.safetensors" ] && [ -f "$MODEL/tokenizer.json" ] && [ -f "$MODEL/.complete" ] \
                   && [ -f "$DIAR/model.safetensors" ] && [ -f "$DIAR/.complete" ] && [ -f "$BIN" ]; do
                   echo "waiting for $MODEL, $DIAR, and $BIN"; sleep 10
                 done
-                echo "35f8d03b998aad7dba41c7b3e9b87581099eba97b31f2e6bdd75822bfdd7a9d6  $BIN" | sha256sum -c -
+                echo "c8a264d630f061ccd550fa97755fda676b601a1bb00df76fe3df76d3b4a0f1e1  $BIN" | sha256sum -c -
                 exec "$BIN" serve --model-dir "$MODEL" --diar-dir "$DIAR" --host 0.0.0.0 --port 8000 --model-name CohereLabs/cohere-transcribe-2.0 --enc-quant fp8 --diar-quant fp8
             env:
               TZ: America/New_York
