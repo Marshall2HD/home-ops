@@ -16,7 +16,7 @@ spec:
           app:
             image:
               repository: ghcr.io/autobrr/autobrr
-              tag: v1.91.1@sha256:8c63fa0ba732eb33b2e531a84b3de3c99ae88e87c49bf077a6194020667ef92f
+              tag: v1.95.0@sha256:9764a8e2e3a9a7a001c1ca7fb31a3df1fcdf3e7415d13a6980107d71550a97df
             env:
               AUTOBRR__HOST: 0.0.0.0
               AUTOBRR__PORT: &port 80
